@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Playwright Feature Lab — Home</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Playwright 1.66.1 Feature Lab</h1>
+      <p class="muted">
+        Controlled local application for testing modern locators, Shadow DOM, form-associated custom elements,
+        iframes, WebMCP, ARIA snapshots, retries, locks, screencasts, and RFC 6265 API cookies.
+      </p>
+
+      <div class="grid">
+        <article class="card">
+          <span class="badge">Auth &amp; Cookies</span>
+          <h2>Login</h2>
+          <p class="muted">API cookie session flow with native <code>required</code> fields.</p>
+          <a class="btn" href="/login">Open Login</a>
+        </article>
+        <article class="card">
+          <span class="badge">Dialogs &amp; Inert</span>
+          <h2>Dashboard</h2>
+          <p class="muted">Modals, inert sections, background tabs, and session info.</p>
+          <a class="btn" href="/dashboard">Open Dashboard</a>
+        </article>
+        <article class="card">
+          <span class="badge">Tables &amp; Filters</span>
+          <h2>Products</h2>
+          <p class="muted">API-backed table, search, category select with <code>&lt;option label&gt;</code>.</p>
+          <a class="btn" href="/products">Open Products</a>
+        </article>
+        <article class="card">
+          <span class="badge">DOM Sandbox</span>
+          <h2>Lab Controls</h2>
+          <p class="muted">Hidden duplicates, nested cards, iframes, Shadow DOM, custom elements, drop zone.</p>
+          <a class="btn" href="/lab-controls">Open Lab Controls</a>
+        </article>
+        <article class="card">
+          <span class="badge">Experimental API</span>
+          <h2>WebMCP Tools</h2>
+          <p class="muted">Registers sample browser tools via <code>navigator.modelContext</code>.</p>
+          <a class="btn" href="/webmcp">Open WebMCP</a>
+        </article>
+      </div>
+    </main>
+    <script type="module">
+      import { renderNav } from '/shared.js';
+      renderNav('/');
+    </script>
+  </body>
+</html>

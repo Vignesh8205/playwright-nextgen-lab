@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Visible Iframe Content</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body style="padding: 1rem;">
+    <section aria-label="Embedded widget">
+      <p style="margin-top: 0;">Visible iframe ready — <a href="/products" target="_top">View catalog</a></p>
+      <div class="row">
+        <button id="iframe-action" type="button">Ping Frame</button>
+        <span id="iframe-status" role="status" class="muted">Idle</span>
+      </div>
+    </section>
+    <script>
+      document.getElementById('iframe-action').addEventListener('click', () => {
+        document.getElementById('iframe-status').textContent = 'Frame pinged!';
+      });
+    </script>
+  </body>
+</html>

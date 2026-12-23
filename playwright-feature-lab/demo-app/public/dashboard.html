@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dashboard — Playwright Feature Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <h1 style="margin-bottom: 0.25rem;">Dashboard</h1>
+          <p id="user-greeting" class="muted" role="status">Checking session...</p>
+        </div>
+        <div class="row">
+          <button id="open-modal-btn" type="button">Open Settings Modal</button>
+          <button id="logout-btn" type="button" class="secondary">Sign out</button>
+        </div>
+      </div>
+
+      <section class="grid" aria-label="Suite summary" style="margin-top: 1rem;">
+        <article class="card">
+          <span class="muted">Playwright Version</span>
+          <h2 id="stat-version">1.66.1</h2>
+        </article>
+        <article class="card">
+          <span class="muted">Active Lab Modules</span>
+          <h2 id="stat-modules">7</h2>
+        </article>
+        <article class="card">
+          <span class="muted">Demo Products</span>
+          <h2 id="stat-products">6</h2>
+        </article>
+      </section>
+
+      <section class="card" style="margin-top: 1.25rem;">
+        <div class="row" style="justify-content: space-between;">
+          <h2 style="margin: 0;">Inert Actionability Demo (Playwright 1.65+)</h2>
+          <button id="toggle-inert-btn" type="button" class="secondary">Toggle Inert Section</button>
+        </div>
+        <p class="muted">
+          When marked <code>inert</code>, actions in Playwright 1.65+ wait until the element becomes non-inert instead of clicking through.
+        </p>
+        <div id="inert-region" class="inert-box card" style="margin-top: 0.75rem;" inert>
+          <div class="row">
+            <button id="inert-action-btn" type="button">Save Protected Preference</button>
+            <span id="inert-status" role="status" class="muted">Section is currently inert.</span>
+          </div>
+        </div>
+      </section>
+
+      <dialog id="settings-dialog" aria-labelledby="settings-title">
+        <h2 id="settings-title">Workspace Settings</h2>
+        <p class="muted">Used to demonstrate <code>locator.within(dialog)</code> and modal interactions.</p>
+        <div class="field">
+          <label for="workspace-name">Workspace name</label>
+          <input id="workspace-name" type="text" value="SDET Core Lab" />
+        </div>
+        <div class="row" style="justify-content: flex-end;">
+          <button id="modal-cancel-btn" type="button" class="secondary">Cancel</button>
+          <button id="modal-save-btn" type="button">Save</button>
+        </div>
+      </dialog>
+      <div id="settings-status" class="status" role="status" style="margin-top: 1rem;">No modal changes saved yet.</div>
+    </main>
+
+    <script type="module">
+      import { renderNav, fetchCurrentUser } from '/shared.js';
+      renderNav('/dashboard');
+
+      const greeting = document.getElementById('user-greeting');
+      const user = await fetchCurrentUser();
+      if (user) {
+        greeting.textContent = `Welcome, ${user.name} (${user.role})`;
+      } else {
+        greeting.textContent = 'Guest session — sign in on /login for full cookie auth flow.';
+      }
+
+      const dialog = document.getElementById('settings-dialog');
+      const settingsStatus = document.getElementById('settings-status');
+
+      document.getElementById('open-modal-btn').addEventListener('click', () => dialog.showModal());
+      document.getElementById('modal-cancel-btn').addEventListener('click', () => dialog.close());
+      document.getElementById('modal-save-btn').addEventListener('click', () => {
+        const name = document.getElementById('workspace-name').value.trim();
+        settingsStatus.className = 'status success';
+        settingsStatus.textContent = `Saved workspace: ${name}`;
+        dialog.close();
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        await fetch('/api/logout', { method: 'POST' });
+        window.location.href = '/login';
+      });
+
+      const inertRegion = document.getElementById('inert-region');
+      const inertStatus = document.getElementById('inert-status');
+      document.getElementById('toggle-inert-btn').addEventListener('click', () => {
+        if (inertRegion.hasAttribute('inert')) {
+          inertRegion.removeAttribute('inert');
+          inertStatus.textContent = 'Section is interactive.';
+        } else {
+          inertRegion.setAttribute('inert', '');
+          inertStatus.textContent = 'Section is currently inert.';
+        }
+      });
+      document.getElementById('inert-action-btn').addEventListener('click', () => {
+        inertStatus.textContent = 'Protected preference saved!';
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Login — Playwright Feature Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container" style="max-width: 500px;">
+      <section class="card">
+        <h1>Sign in</h1>
+        <p class="muted">
+          Demo account: <code>sdet@playwright.lab</code> / <code>Playwright123!</code>
+        </p>
+        <form id="login-form">
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="username" required placeholder="sdet@playwright.lab" />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter password" />
+          </div>
+          <div class="row">
+            <button type="submit">Sign in</button>
+            <button id="fill-demo" type="button" class="secondary">Fill Demo Credentials</button>
+          </div>
+        </form>
+        <div id="login-status" class="status" role="status" aria-live="polite">Not signed in.</div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { renderNav, fetchCurrentUser } from '/shared.js';
+      renderNav('/login');
+
+      const form = document.getElementById('login-form');
+      const status = document.getElementById('login-status');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+
+      const existing = await fetchCurrentUser();
+      if (existing) {
+        status.className = 'status success';
+        status.textContent = `Already signed in as ${existing.name} (${existing.role}).`;
+      }
+
+      document.getElementById('fill-demo').addEventListener('click', () => {
+        emailInput.value = 'sdet@playwright.lab';
+        passwordInput.value = 'Playwright123!';
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: emailInput.value,
+            password: passwordInput.value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          status.className = 'status error';
+          status.textContent = data.error ?? 'Login failed';
+          return;
+        }
+        status.className = 'status success';
+        status.textContent = `Signed in as ${data.user.name}. Redirecting to dashboard...`;
+        window.location.href = '/dashboard';
+      });
+    </script>
+  </body>
+</html>

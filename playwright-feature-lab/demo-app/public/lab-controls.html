@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lab Controls — Playwright Feature Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Lab Controls Sandbox</h1>
+      <p class="muted">
+        Controlled DOM fixtures for <code>locator.within()</code>, <code>locateOnlyVisible</code>,
+        <code>locator.visible()</code>, Shadow DOM, form-associated custom elements, iframes, drag/drop, and async predicates.
+      </p>
+
+      <div class="grid">
+        <!-- Hidden & Visible Duplicates -->
+        <section class="card" id="duplicates-section">
+          <h2>Hidden &amp; Visible Duplicates</h2>
+          <p class="muted">Identical action buttons with mixed visibility states.</p>
+          <div id="duplicate-items">
+            <div class="dup-item" hidden>Hidden Item Alpha</div>
+            <div class="dup-item hidden-display">Hidden Item Beta</div>
+            <div class="dup-item">Visible Item Gamma</div>
+            <div class="dup-item">Visible Item Delta</div>
+          </div>
+          <div class="row" style="margin-top: 0.75rem;">
+            <button type="button" hidden>Deploy</button>
+            <button type="button" class="hidden-display">Deploy</button>
+            <button type="button" id="visible-deploy-btn" aria-describedby="deploy-hint">Deploy</button>
+            <span id="deploy-hint" class="sr-only">Deploys the visible duplicate target</span>
+            <span id="deploy-status" role="status" class="muted">Waiting</span>
+          </div>
+        </section>
+
+        <!-- Nested Components -->
+        <section class="card" id="nested-section">
+          <h2>Nested Components</h2>
+          <p class="muted">Two sibling cards each containing a <code>Save</code> button.</p>
+          <article class="card" data-testid="billing-card" style="margin-bottom: 0.75rem;">
+            <h3 style="margin-bottom: 0.5rem;">Billing Address</h3>
+            <button type="button" data-card-save="billing">Save</button>
+          </article>
+          <article class="card" data-testid="shipping-card">
+            <h3 style="margin-bottom: 0.5rem;">Shipping Address</h3>
+            <button type="button" data-card-save="shipping">Save</button>
+          </article>
+          <div id="nested-status" class="status" role="status">No card saved yet.</div>
+        </section>
+      </div>
+
+      <div class="grid" style="margin-top: 1rem;">
+        <!-- Form-Associated Custom Element (Playwright 1.66 getByLabel) -->
+        <section class="card" id="custom-element-section">
+          <h2>Form-Associated Custom Element</h2>
+          <p class="muted">Uses <code>static formAssociated = true</code> + <code>ElementInternals</code> for 1.66 <code>getByLabel()</code>.</p>
+          <div class="field">
+            <label for="api-env-code">Environment code</label>
+            <lab-text-field id="api-env-code" name="envCode" placeholder="staging-eu"></lab-text-field>
+          </div>
+          <div id="custom-element-status" class="status" role="status">Value: (empty)</div>
+        </section>
+
+        <!-- Shadow DOM + Unassigned Slot Text (1.64 includeShadow / 1.65 slot a11y) -->
+        <section class="card" id="shadow-section">
+          <h2>Shadow DOM &amp; Slots</h2>
+          <p class="muted">Open shadow root with named slot &amp; unassigned fallback text.</p>
+          <shadow-panel id="shadow-panel">
+            <span slot="title">Shadow Telemetry</span>
+            <span>Unassigned slot noise text</span>
+          </shadow-panel>
+          <div id="shadow-status" class="status" role="status">Shadow button not clicked.</div>
+        </section>
+      </div>
+
+      <div class="grid" style="margin-top: 1rem;">
+        <!-- Iframes -->
+        <section class="card" id="iframe-section">
+          <h2>Visible &amp; Hidden Iframes</h2>
+          <iframe class="visible-frame" title="Interactive widget frame" src="/iframe-content"></iframe>
+          <iframe class="hidden-frame" title="Hidden frame" src="/hidden-iframe"></iframe>
+        </section>
+
+        <!-- Drag & Drop + Async Predicate -->
+        <section class="card" id="extras-section">
+          <h2>Drop Zone &amp; Async Ready State</h2>
+          <div id="dropzone" class="dropzone" tabindex="0">Drop a file or text payload here</div>
+          <div id="drop-status" class="status" role="status">Nothing dropped yet.</div>
+
+          <div class="row" style="margin-top: 1rem;">
+            <button id="arm-async-btn" type="button" class="secondary">Trigger Delayed Ready</button>
+            <div id="async-target" data-ready="false" class="badge">Not ready</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" style="margin-top: 1rem;">
+        <h2>Column Selection Table</h2>
+        <table id="matrix-table" aria-label="Feature matrix">
+          <thead>
+            <tr>
+              <th>Phase</th>
+              <th>Topic</th>
+              <th>Version</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>3</td><td>Locators</td><td>1.64–1.66</td></tr>
+            <tr><td>4</td><td>AI &amp; WebMCP</td><td>1.59–1.66</td></tr>
+            <tr><td>5</td><td>Test Runner</td><td>1.63–1.66</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <script type="module">
+      import { renderNav } from '/shared.js';
+      renderNav('/lab-controls');
+
+      // Hidden & visible deploy button
+      document.getElementById('visible-deploy-btn').addEventListener('click', () => {
+        document.getElementById('deploy-status').textContent = 'Deployed visible target!';
+      });
+
+      // Nested cards
+      const nestedStatus = document.getElementById('nested-status');
+      for (const btn of document.querySelectorAll('[data-card-save]')) {
+        btn.addEventListener('click', () => {
+          nestedStatus.className = 'status success';
+          nestedStatus.textContent = `Saved ${btn.dataset.cardSave} card.`;
+        });
+      }
+
+      // Form-associated custom element (Playwright 1.66 getByLabel support)
+      class LabTextField extends HTMLElement {
+        static formAssociated = true;
+        constructor() {
+          super();
+          this.internals = this.attachInternals();
+          const shadow = this.attachShadow({ mode: 'open' });
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.placeholder = this.getAttribute('placeholder') ?? '';
+          input.setAttribute('part', 'input');
+          input.style.cssText = 'width:100%;padding:0.55rem 0.7rem;border-radius:7px;border:1px solid #334155;background:#0b1220;color:#e2e8f0;';
+          input.addEventListener('input', () => {
+            this.internals.setFormValue(input.value);
+            this.dispatchEvent(new CustomEvent('lab-change', { detail: input.value, bubbles: true }));
+          });
+          shadow.appendChild(input);
+          this.inputEl = input;
+        }
+        get value() {
+          return this.inputEl.value;
+        }
+        set value(val) {
+          this.inputEl.value = val;
+          this.internals.setFormValue(val);
+        }
+      }
+      customElements.define('lab-text-field', LabTextField);
+
+      const customField = document.getElementById('api-env-code');
+      const customStatus = document.getElementById('custom-element-status');
+      customField.addEventListener('lab-change', (e) => {
+        customStatus.textContent = `Value: ${e.detail || '(empty)'}`;
+      });
+
+      // Shadow DOM panel with named slot (unassigned light DOM text excluded from a11y in 1.65+)
+      class ShadowPanel extends HTMLElement {
+        constructor() {
+          super();
+          const shadow = this.attachShadow({ mode: 'open' });
+          shadow.innerHTML = `
+            <div style="border:1px solid #334155;border-radius:8px;padding:0.9rem;background:#0b1220;">
+              <h3 style="margin:0 0 0.5rem 0;"><slot name="title">Default Panel</slot></h3>
+              <button id="shadow-action" type="button" style="background:#0284c7;color:#fff;border:0;border-radius:6px;padding:0.45rem 0.8rem;cursor:pointer;">
+                Trigger Shadow Pulse
+              </button>
+            </div>
+          `;
+          shadow.getElementById('shadow-action').addEventListener('click', () => {
+            this.dispatchEvent(new CustomEvent('shadow-pulse', { bubbles: true }));
+          });
+        }
+      }
+      customElements.define('shadow-panel', ShadowPanel);
+
+      document.getElementById('shadow-panel').addEventListener('shadow-pulse', () => {
+        const s = document.getElementById('shadow-status');
+        s.className = 'status success';
+        s.textContent = 'Shadow pulse received!';
+      });
+
+      // Drop zone
+      const dropzone = document.getElementById('dropzone');
+      const dropStatus = document.getElementById('drop-status');
+      dropzone.addEventListener('dragover', (e) => e.preventDefault());
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const files = [...(e.dataTransfer?.files ?? [])].map((f) => f.name);
+        const text = e.dataTransfer?.getData('text/plain') ?? '';
+        dropStatus.className = 'status success';
+        dropStatus.textContent = files.length
+          ? `Dropped file(s): ${files.join(', ')}`
+          : `Dropped text: ${text}`;
+      });
+
+      // Async predicate target
+      const asyncTarget = document.getElementById('async-target');
+      document.getElementById('arm-async-btn').addEventListener('click', () => {
+        asyncTarget.dataset.ready = 'false';
+        asyncTarget.textContent = 'Loading...';
+        window.setTimeout(() => {
+          asyncTarget.dataset.ready = 'true';
+          asyncTarget.textContent = 'Ready';
+        }, 250);
+      });
+    </script>
+  </body>
+</html>

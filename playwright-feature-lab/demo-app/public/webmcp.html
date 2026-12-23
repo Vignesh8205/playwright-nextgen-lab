@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>WebMCP Tools — Playwright Feature Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>WebMCP Sample Tools</h1>
+      <p class="muted">
+        Registers sample tools via the experimental WebMCP browser API (<code>document.modelContext</code> / <code>navigator.modelContext</code>)
+        when Chromium is launched with <code>--enable-features=WebMCP</code>.
+      </p>
+
+      <section class="card">
+        <h2>Registration Status</h2>
+        <div id="webmcp-status" class="status" role="status">Checking WebMCP support...</div>
+        <ul id="webmcp-tool-list" style="margin-top: 1rem;"></ul>
+      </section>
+    </main>
+
+    <script type="module">
+      import { renderNav } from '/shared.js';
+      renderNav('/webmcp');
+
+      const status = document.getElementById('webmcp-status');
+      const list = document.getElementById('webmcp-tool-list');
+      const modelContext = document.modelContext ?? navigator.modelContext;
+
+      const sampleTools = [
+        {
+          name: 'search_products',
+          description: 'Search lab catalog products by keyword.',
+          inputSchema: {
+            type: 'object',
+            properties: { query: { type: 'string', description: 'Search keyword' } },
+            required: ['query'],
+          },
+          execute: async ({ query }) => {
+            const res = await fetch(`/api/products?q=${encodeURIComponent(String(query ?? ''))}`);
+            const data = await res.json();
+            return {
+              content: [{ type: 'text', text: JSON.stringify(data) }],
+            };
+          },
+        },
+        {
+          name: 'calculate_total',
+          description: 'Calculate total cost from unit price and quantity.',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              price: { type: 'number' },
+              quantity: { type: 'number' },
+            },
+            required: ['price', 'quantity'],
+          },
+          execute: async ({ price, quantity }) => {
+            const total = Number(price) * Number(quantity);
+            return {
+              content: [{ type: 'text', text: String(total) }],
+            };
+          },
+        },
+      ];
+
+      if (!modelContext || typeof modelContext.registerTool !== 'function') {
+        status.className = 'status error';
+        status.textContent = 'WebMCP API not detected. Launch Chromium with --enable-features=WebMCP.';
+      } else {
+        for (const tool of sampleTools) {
+          await modelContext.registerTool(tool);
+          const li = document.createElement('li');
+          li.textContent = `${tool.name} — ${tool.description}`;
+          list.appendChild(li);
+        }
+        status.className = 'status success';
+        status.textContent = `Registered ${sampleTools.length} WebMCP tool(s).`;
+      }
+    </script>
+  </body>
+</html>

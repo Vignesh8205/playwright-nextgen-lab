@@ -1,0 +1,28 @@
+{
+  "name": "playwright-feature-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hands-on learning lab exploring Playwright 1.66.1 features with Node.js, npm, TypeScript, and Playwright Test.",
+  "scripts": {
+    "demo:start": "node demo-app/server.mjs",
+    "test": "playwright test",
+    "test:smoke": "playwright test tests/demo-app.smoke.spec.ts",
+    "test:phase3": "playwright test features/locators features/browser",
+    "test:phase4": "playwright test features/ai-agent",
+    "test:phase5": "playwright test features/test-runner/test-locks.spec.ts features/test-runner/test-shuffling.spec.ts",
+    "test:phase5:retries": "playwright test -c features/test-runner/conditional-retries.config.ts",
+    "test:phase5:projects": "playwright test -c features/test-runner/project-webserver.config.ts --project=\"*\"",
+    "test:phase6": "playwright test features/debugging",
+    "test:phase6:reports": "playwright test -c features/reporting/only-failures.config.ts",
+    "test:phase7": "playwright test features/api features/browser/connection-and-versions.spec.ts",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

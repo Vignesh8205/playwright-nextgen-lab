@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Products — Playwright Feature Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Products</h1>
+      <p class="muted">API-backed table with search, filters, and <code>&lt;option label&gt;</code> accessible names (Playwright 1.66+).</p>
+
+      <section class="card" style="margin-bottom: 1.25rem;">
+        <div class="grid">
+          <div class="field" style="margin: 0;">
+            <label for="search-input">Search products</label>
+            <input id="search-input" type="search" placeholder="Search by name or category" />
+          </div>
+          <div class="field" style="margin: 0;">
+            <label for="category-select">Category</label>
+            <select id="category-select">
+              <option value="all" label="All Categories">All</option>
+              <option value="Observability" label="Observability Tools">Observability</option>
+              <option value="Accessibility" label="Accessibility Kits">Accessibility</option>
+              <option value="CI/CD" label="CI/CD Runners">CI/CD</option>
+              <option value="Visual" label="Visual Testing">Visual</option>
+              <option value="API" label="API Tooling">API</option>
+            </select>
+          </div>
+          <div class="field" style="margin: 0;">
+            <label for="sort-select">Sort by</label>
+            <select id="sort-select">
+              <option value="name">Name (A-Z)</option>
+              <option value="price-asc">Price (Low to High)</option>
+              <option value="price-desc">Price (High to Low)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div class="row" style="justify-content: space-between; margin-bottom: 0.75rem;">
+        <span id="results-count" class="muted" role="status">Loading products...</span>
+        <span id="cart-badge" class="badge" data-testid="cart-count">Cart: 0</span>
+      </div>
+
+      <table aria-label="Product catalog">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="products-tbody"></tbody>
+      </table>
+    </main>
+
+    <script type="module">
+      import { renderNav } from '/shared.js';
+      renderNav('/products');
+
+      const searchInput = document.getElementById('search-input');
+      const categorySelect = document.getElementById('category-select');
+      const sortSelect = document.getElementById('sort-select');
+      const tbody = document.getElementById('products-tbody');
+      const resultsCount = document.getElementById('results-count');
+      const cartBadge = document.getElementById('cart-badge');
+
+      let cartCount = 0;
+
+      async function loadProducts() {
+        const params = new URLSearchParams({
+          q: searchInput.value.trim(),
+          category: categorySelect.value,
+          sort: sortSelect.value,
+        });
+        const res = await fetch(`/api/products?${params.toString()}`);
+        const data = await res.json();
+        resultsCount.textContent = `Showing ${data.count} product(s)`;
+        tbody.innerHTML = data.items
+          .map(
+            (item) => `
+            <tr data-product-id="${item.id}">
+              <td>${item.name} <span class="badge">${item.badge}</span></td>
+              <td>${item.category}</td>
+              <td>$${item.price}</td>
+              <td>${item.stock}</td>
+              <td><button type="button" data-add-id="${item.id}">Add to Cart</button></td>
+            </tr>`,
+          )
+          .join('');
+      }
+
+      tbody.addEventListener('click', (event) => {
+        const target = event.target;
+        if (target instanceof HTMLButtonElement && target.dataset.addId) {
+          cartCount += 1;
+          cartBadge.textContent = `Cart: ${cartCount}`;
+        }
+      });
+
+      searchInput.addEventListener('input', loadProducts);
+      categorySelect.addEventListener('change', loadProducts);
+      sortSelect.addEventListener('change', loadProducts);
+
+      await loadProducts();
+    </script>
+  </body>
+</html>
